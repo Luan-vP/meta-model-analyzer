@@ -1,7 +1,6 @@
 import { Plugin, Notice, MarkdownView, type Editor } from 'obsidian'
 import { analyzeText, type LlmProvider } from '@core'
 import { OllamaProvider } from '@adapters/providers/ollama'
-import { ClaudeProvider } from '@adapters/providers/claude'
 import {
   DEFAULT_SETTINGS,
   MetaModelSettingTab,
@@ -39,9 +38,6 @@ export default class MetaModelPlugin extends Plugin {
   onunload(): void {}
 
   private buildProvider(): LlmProvider {
-    if (this.settings.provider === 'claude') {
-      return new ClaudeProvider(this.settings.claudeApiKey)
-    }
     return new OllamaProvider(this.settings.ollamaUrl, this.settings.ollamaModel)
   }
 
@@ -49,10 +45,6 @@ export default class MetaModelPlugin extends Plugin {
     const trimmed = text.trim()
     if (!trimmed) {
       new Notice('Nothing to analyze — select text or open a note.')
-      return
-    }
-    if (this.settings.provider === 'claude' && !this.settings.claudeApiKey) {
-      new Notice('Add your Claude API key in Meta-Model Analyzer settings.')
       return
     }
 
@@ -85,7 +77,14 @@ export default class MetaModelPlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData())
+    const saved = ((await this.loadData()) ?? {}) as Record<string, unknown>
+    // Older versions offered a Claude provider and stored an API key in the
+    // vault. Drop both; only Ollama is supported now.
+    const hadClaudeKey = 'claudeApiKey' in saved
+    delete saved.claudeApiKey
+    delete saved.provider
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, saved)
+    if (hadClaudeKey) await this.saveSettings()
   }
 
   async saveSettings(): Promise<void> {

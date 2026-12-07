@@ -36,7 +36,7 @@ export default defineConfig({
         // WebLLM's TVM runtime (`lib-*.js`) and its worker (`webllm-worker-*.js`)
         // are multi-MB and only loaded when a visitor opts into local inference —
         // precaching them on every install would force a large download on
-        // everyone, including Claude-API-only users. Cache them opportunistically
+        // everyone, including Ollama-only users. Cache them opportunistically
         // instead, the first time they're actually requested.
         globIgnores: ['**/lib-*.js', '**/webllm-worker-*.js'],
         navigateFallback: '/index.html',

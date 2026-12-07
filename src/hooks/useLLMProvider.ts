@@ -1,12 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { ProviderType } from '../types/llm'
 import type { LlmProvider } from '@core'
-import { ClaudeProvider } from '@adapters/providers/claude'
 import { OllamaProvider } from '@adapters/providers/ollama'
 
 export function useLLMProvider(
   provider: ProviderType,
-  apiKey: string,
   webllmModel: string,
   ollamaUrl: string,
   ollamaModel: string,
@@ -48,22 +46,7 @@ export function useLLMProvider(
     setReady(false)
     setError(null)
 
-    if (provider === 'claude') {
-      if (!apiKey) {
-        setError('Please enter your Claude API key')
-        setService(null)
-        return
-      }
-      const svc = new ClaudeProvider(apiKey)
-      await svc.initialize()
-      if (isStale()) {
-        svc.dispose()
-        return
-      }
-      serviceRef.current = svc
-      setService(svc)
-      setReady(true)
-    } else if (provider === 'ollama') {
+    if (provider === 'ollama') {
       if (!ollamaUrl) {
         setError('Please enter your Ollama server URL')
         setService(null)
@@ -109,7 +92,7 @@ export function useLLMProvider(
         if (!isStale()) setLoading(false)
       }
     }
-  }, [provider, apiKey, webllmModel, ollamaUrl, ollamaModel])
+  }, [provider, webllmModel, ollamaUrl, ollamaModel])
 
   useEffect(() => {
     initializeProvider()

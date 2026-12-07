@@ -17,7 +17,6 @@ const VISIBLE_COUNT = 2
 
 export default function App() {
   const {
-    apiKey, setApiKey,
     provider, setProvider,
     webllmModel, setWebllmModel,
     ollamaUrl, setOllamaUrl,
@@ -26,7 +25,7 @@ export default function App() {
     debugMode, setDebugMode,
     maxRetries, setMaxRetries,
   } = useSettings()
-  const { service, ready, loading, progress, error: providerError, cancelLoading } = useLLMProvider(provider, apiKey, webllmModel, ollamaUrl, ollamaModel)
+  const { service, ready, loading, progress, error: providerError, cancelLoading } = useLLMProvider(provider, webllmModel, ollamaUrl, ollamaModel)
   const { iterations, analyze, setText } = useIterations(service, maxRetries)
 
   const visible = iterations.slice(-VISIBLE_COUNT)
@@ -50,11 +49,6 @@ export default function App() {
     setWebllmModel('')
   }, [cancelLoading, setWebllmModel])
 
-  const handleSwitchToWebLLM = useCallback(() => {
-    setProvider('webllm')
-    if (!webllmModel) probeWebllmModel()
-  }, [setProvider, webllmModel, probeWebllmModel])
-
   // Dock allocation: desktopDock controls which edge on ≥sm screens.
   // mobileOrder controls tab order in the bottom bar on <sm screens.
   // Changing desktopDock moves a tool without touching its component.
@@ -66,8 +60,6 @@ export default function App() {
       mobileOrder: 0,
       content: (
         <SettingsPanel
-          apiKey={apiKey}
-          onApiKeyChange={setApiKey}
           provider={provider}
           onProviderChange={setProvider}
           providerReady={ready}
@@ -147,7 +139,6 @@ export default function App() {
                   onTextChange={setText}
                   onAnalyze={analyze}
                   providerReady={ready}
-                  onSwitchToWebLLM={provider === 'claude' ? handleSwitchToWebLLM : undefined}
                 />
               ))}
             </AnimatePresence>

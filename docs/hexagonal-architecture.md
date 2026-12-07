@@ -21,7 +21,6 @@ core/                              # the hexagon — pure TS, no framework/DOM/S
 
 adapters/
   providers/                       # driven (secondary) adapters — implement LlmProvider
-    claude.ts                      # ClaudeProvider (Anthropic SDK) — portable
     ollama.ts                      # OllamaProvider (fetch /api/chat)   — portable
 ```
 
@@ -70,9 +69,9 @@ output. Can be promoted to npm workspaces later without moving files.
   bundle inspection (not live-loaded in a browser here).
 - **Phase 4 — Obsidian plugin ✅** New `obsidian/` driving adapter: esbuild CJS
   bundle that externalizes `obsidian` + node builtins and inlines `@core` +
-  `@adapters/providers/{ollama,claude}`. Command "Analyze selection / current
+  `@adapters/providers/ollama`. Command "Analyze selection / current
   note", right-sidebar `ItemView` with challenge-question tooltips, settings
-  (default **Ollama**, URL/model, optional Claude key), `OLLAMA_ORIGINS`
+  (default **Ollama**, URL/model), `OLLAMA_ORIGINS`
   guidance for the `app://obsidian.md` origin. No WebLLM (WebGPU is unreliable in
   Obsidian's Electron). Verified by build + `tsc --noEmit` (not live-tested in
   Obsidian — no runtime available here).

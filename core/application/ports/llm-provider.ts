@@ -12,7 +12,7 @@ export interface CompletionRequest {
   /**
    * JSON schema for the expected output. Adapters may use it for native
    * structured-output modes (WebLLM `response_format`) or as a prompt hint
-   * (Claude). Providers without structured output can ignore it.
+   * (e.g. Ollama). Providers without structured output can ignore it.
    */
   schema?: unknown
 }
