@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { analyzeText, type Annotation, type LlmProvider } from '@core'
-import { classifyProxyError, type ProxyErrorKind } from '../services/proxy-error'
+import { extractErrorMessage } from '../services/error-message'
 
 export type IterationStatus = 'editing' | 'analyzing' | 'analyzed'
 
@@ -10,7 +10,6 @@ export interface Iteration {
   annotations: Annotation[]
   status: IterationStatus
   error: string | null
-  errorKind: ProxyErrorKind | null
   retryAttempt: number
   retryMax: number
 }
@@ -21,7 +20,6 @@ const makeIteration = (n: number): Iteration => ({
   annotations: [],
   status: 'editing',
   error: null,
-  errorKind: null,
   retryAttempt: 0,
   retryMax: 0,
 })
@@ -79,11 +77,11 @@ export function useIterations(service: LlmProvider | null, maxRetries: number) {
         // (WebLLM) the real cause is otherwise swallowed by the generic UI
         // message. Visible in the in-app debug console (Settings → Debug mode).
         console.error('[analyze] iteration', n, 'failed:', e)
-        const { kind, message } = classifyProxyError(e)
+        const message = extractErrorMessage(e)
         setIterations((prev) =>
           prev.map((it) =>
             it.n === n
-              ? { ...it, status: 'editing' as const, error: message, errorKind: kind, retryAttempt: 0 }
+              ? { ...it, status: 'editing' as const, error: message, retryAttempt: 0 }
               : it,
           ),
         )

@@ -11,7 +11,6 @@
     "sync:notion": "tsx scripts/sync-to-notion.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.80.0",
     "@huggingface/transformers": "^4.0.0-next.8",
     "@mlc-ai/web-llm": "^0.2.84",
     "framer-motion": "^12.38.0",

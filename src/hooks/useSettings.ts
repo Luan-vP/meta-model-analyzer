@@ -3,8 +3,12 @@ import { DEFAULT_OLLAMA_URL, DEFAULT_OLLAMA_MODEL } from '@adapters/providers/ol
 import type { ProviderType } from '../types/llm'
 import { pickDefaultWebLLMModel, type ProbeResult } from '../services/device-probe'
 
+// Key under which older versions stored a Claude API key. The Claude provider
+// was removed; any key left behind is wiped on load so it doesn't linger in
+// visitors' browsers.
+const LEGACY_CLAUDE_API_KEY = 'mma-claude-api-key'
+
 const STORAGE_KEYS = {
-  apiKey: 'mma-claude-api-key',
   provider: 'mma-provider',
   webllmModel: 'mma-webllm-model',
   ollamaUrl: 'mma-ollama-url',
@@ -14,10 +18,11 @@ const STORAGE_KEYS = {
 } as const
 
 export function useSettings() {
-  const [apiKey, setApiKeyState] = useState<string>(() => localStorage.getItem(STORAGE_KEYS.apiKey) ?? '')
-  const [provider, setProviderState] = useState<ProviderType>(
-    () => (localStorage.getItem(STORAGE_KEYS.provider) as ProviderType) ?? 'webllm',
-  )
+  const [provider, setProviderState] = useState<ProviderType>(() => {
+    localStorage.removeItem(LEGACY_CLAUDE_API_KEY)
+    // A stored 'claude' (from before the provider was removed) falls back to WebLLM.
+    return localStorage.getItem(STORAGE_KEYS.provider) === 'ollama' ? 'ollama' : 'webllm'
+  })
   const [webllmModel, setWebllmModelState] = useState<string>(
     () => localStorage.getItem(STORAGE_KEYS.webllmModel) ?? '',
   )
@@ -37,11 +42,6 @@ export function useSettings() {
     const raw = stored === null ? NaN : Number(stored)
     return Number.isFinite(raw) && raw >= 0 && raw <= 5 ? raw : 3
   })
-
-  const setApiKey = useCallback((key: string) => {
-    localStorage.setItem(STORAGE_KEYS.apiKey, key)
-    setApiKeyState(key)
-  }, [])
 
   const setProvider = useCallback((p: ProviderType) => {
     localStorage.setItem(STORAGE_KEYS.provider, p)
@@ -92,8 +92,6 @@ export function useSettings() {
   }, [])
 
   return {
-    apiKey,
-    setApiKey,
     provider,
     setProvider,
     webllmModel,

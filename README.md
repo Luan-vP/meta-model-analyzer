@@ -1,6 +1,6 @@
 # Meta-Model Analyzer
 
-A React + TypeScript + Vite app that detects linguistic patterns from Bandler & Grinder's Meta-Model. It can run analysis fully in-browser with WebLLM (WebGPU) or via the Claude API.
+A React + TypeScript + Vite app that detects linguistic patterns from Bandler & Grinder's Meta-Model. It can run analysis fully in-browser with WebLLM (WebGPU) or against a local Ollama server.
 
 ## Credits
 

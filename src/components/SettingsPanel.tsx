@@ -8,8 +8,6 @@ interface WebLLMModelOption {
 }
 
 interface SettingsPanelProps {
-  apiKey: string
-  onApiKeyChange: (key: string) => void
   provider: ProviderType
   onProviderChange: (provider: ProviderType) => void
   providerReady: boolean
@@ -34,8 +32,6 @@ interface SettingsPanelProps {
 }
 
 export function SettingsPanel({
-  apiKey,
-  onApiKeyChange,
   provider,
   onProviderChange,
   providerReady,
@@ -79,14 +75,6 @@ export function SettingsPanel({
           >
             Local (Ollama)
           </button>
-          <button
-            onClick={() => onProviderChange('claude')}
-            className={`rounded px-3 py-1 text-sm font-medium transition-colors ${
-              provider === 'claude' ? 'bg-zinc-50 text-zinc-900 shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
-            }`}
-          >
-            Claude
-          </button>
         </div>
         {providerReady && (
           <span className="inline-flex items-center gap-1 text-xs text-emerald-600">
@@ -112,23 +100,6 @@ export function SettingsPanel({
         />
         <span className="w-4 text-sm tabular-nums text-zinc-600">{maxRetries}</span>
       </div>
-
-      {provider === 'claude' && (
-        <div className="flex items-center gap-2">
-          <label htmlFor="api-key" className="text-sm text-zinc-600">
-            API Key
-          </label>
-          <input
-            id="api-key"
-            type="password"
-            value={apiKey}
-            onChange={(e) => onApiKeyChange(e.target.value)}
-            placeholder="sk-ant-..."
-            className="flex-1 rounded border border-zinc-300 bg-zinc-100 px-3 py-1.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
-          />
-          <span className="text-xs text-zinc-400">Stored locally only</span>
-        </div>
-      )}
 
       {provider === 'ollama' && (
         <div className="flex flex-col gap-2">

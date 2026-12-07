@@ -2,4 +2,4 @@
 // ProviderType stays desktop-local: it enumerates the adapters this app offers.
 export type { LlmProvider, CompletionRequest } from '@core'
 
-export type ProviderType = 'claude' | 'webllm' | 'ollama'
+export type ProviderType = 'webllm' | 'ollama'
